@@ -103,6 +103,7 @@ await test('Seis integrantes con $103.200 computables muestran PMO por $0 y PDF'
     for(const [receipt,available] of [['41195.27',false],['41201.72',true],['44291.85',true]]) {
       await page.locator('#aporteRecibo').fill(receipt);
       await page.locator('#cotizarBtn').click();
+      await page.waitForTimeout(100);
       assert((await page.locator('#sumPmoEligibilityRow').innerText()).includes('6 integrantes'),'conteo de integrantes incorrecto');
       assert((await page.locator('.plan-card[data-plan="PMO"]').count()===1)===available,`PMO incorrecto con aporte ${receipt}`);
     }

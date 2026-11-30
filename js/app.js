@@ -560,10 +560,13 @@
   }
 
   // Sólo invalidamos una cotización cuando cambia algo que modifica el precio.
-  [els.zona, els.aporteRecibo, els.edadTitular, els.edadPareja].forEach(el => {
+  // Un input numérico emite "change" al perder el foco. Al pulsar Cotizar,
+  // ese evento tardío podía borrar las tarjetas que acabábamos de mostrar.
+  // "input" ya invalida el cálculo en cuanto cambia el valor.
+  [els.aporteRecibo, els.edadTitular, els.edadPareja].forEach(el => {
     el.addEventListener('input', resetCalculatedViews);
-    el.addEventListener('change', resetCalculatedViews);
   });
+  els.zona.addEventListener('change', resetCalculatedViews);
   els.composicion.addEventListener('change', updateCompositionUI);
   els.modalidad.addEventListener('change', updateModalidadUI);
   els.cantidadHijos.addEventListener('input', () => {
