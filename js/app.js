@@ -96,7 +96,11 @@
     const visible = state.modalidad === 'desregulado' && result?.ok;
     row.classList.toggle('hidden', !visible);
     if (visible) {
-      row.lastElementChild.textContent = money(result.aportePorPersona) + ' · ' +
+      // No mostrar $16.000 cuando una cápita inferior redondea a ese importe.
+      const displayedPerPerson = result.pmoDisponible
+        ? result.aportePorPersona
+        : Math.floor(result.aportePorPersona * 100) / 100;
+      row.lastElementChild.textContent = money(displayedPerPerson) + ' · ' +
         result.cantidadPersonas + ' integrantes · ' +
         (result.pmoDisponible ? 'Habilitado' : 'No alcanza el mínimo PMO');
     }
@@ -588,8 +592,12 @@
   });
   els.cantidadHijos.addEventListener('change', () => {
     if (els.cantidadHijos.value === '') els.cantidadHijos.value = '1';
-    renderChildrenInputs();
-    resetCalculatedViews();
+    // "input" ya creó los campos; reconstruirlos al perder el foco desconecta
+    // el campo de edad que el usuario acaba de seleccionar.
+    if (els.edadesHijos.querySelectorAll('input').length !== Number(els.cantidadHijos.value)) {
+      renderChildrenInputs();
+      resetCalculatedViews();
+    }
   });
 
   // Nombre y DNI no cambian el precio, pero sí actualizan el resumen en vivo.

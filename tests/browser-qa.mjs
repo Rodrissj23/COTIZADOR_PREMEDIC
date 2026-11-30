@@ -108,6 +108,7 @@ await test('Seis integrantes con $103.200 computables muestran PMO por $0 y PDF'
       await page.waitForTimeout(100);
       const summary=await page.locator('#sumPmoEligibilityRow').innerText();
       assert(summary.includes('6 integrantes'),`conteo de integrantes incorrecto: ${summary}; cantidad=${await page.locator('#cantidadHijos').inputValue()}; hijos=${await children.count()}`);
+      if(!available) assert(summary.includes('15.999,99'),'la cápita visual se redondeó al mínimo aunque no alcanza');
       assert((await page.locator('.plan-card[data-plan="PMO"]').count()===1)===available,`PMO incorrecto con aporte ${receipt}`);
     }
     const card=page.locator('.plan-card[data-plan="PMO"]');
