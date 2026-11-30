@@ -76,6 +76,26 @@
     };
   }
 
+  function renderPmoSummary(state, result) {
+    let row = document.getElementById('sumPmoEligibilityRow');
+    if (!row) {
+      row = document.createElement('div');
+      row.id = 'sumPmoEligibilityRow';
+      row.className = 'summary-line hidden';
+      const label = document.createElement('span');
+      label.textContent = 'Cápita / PMO';
+      row.append(label, document.createElement('strong'));
+      els.sumAporteCalculadoRow.insertAdjacentElement('afterend', row);
+    }
+    const visible = state.modalidad === 'desregulado' && result?.ok;
+    row.classList.toggle('hidden', !visible);
+    if (visible) {
+      row.lastElementChild.textContent = money(result.aportePorPersona) + ' · ' +
+        result.cantidadPersonas + ' integrantes · ' +
+        (result.pmoDisponible ? 'Habilitado' : 'No alcanza el mínimo PMO');
+    }
+  }
+
   function renderLiveSummary() {
     const state = getState();
     els.vigenciaBadge.textContent = `Vigencia ${vigenciaPara(state)}`;
@@ -85,6 +105,7 @@
     );
 
     if (!hasData) {
+      renderPmoSummary(state, null);
       els.summaryContent.classList.add('hidden');
       els.emptySummary.classList.remove('hidden');
       return;
@@ -97,6 +118,7 @@
     els.sumComposicion.textContent = compositionLabel(state.composicion);
 
     const preview = quote(state);
+    renderPmoSummary(state, preview);
     if (preview.ok) {
       els.sumEdad.textContent = `${preview.refAge} años`;
       els.sumTramo.textContent = preview.bandLabel;
