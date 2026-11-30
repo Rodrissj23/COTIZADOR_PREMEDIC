@@ -201,6 +201,7 @@ await test('PMO usa el mismo resumen oficial y no hereda contenido específico d
   assert(html.includes('>$ 0</strong>'),'no muestra total PMO $0');
   assert(!html.includes('Laboratorio de rutina, ECG y EEG'),'PMO heredó cobertura C-100');
   assert(!html.includes('Diagnóstico esencial'),'PMO heredó beneficios C-100');
+  assert(!html.includes('dividido por 3 y multiplicado por 7,65'),'el PDF muestra una explicación del cálculo');
 });
 
 await test('Index carga el override PMO antes de la aplicación', async()=>{

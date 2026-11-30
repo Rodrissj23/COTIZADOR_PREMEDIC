@@ -236,13 +236,9 @@
     renderPmoSummary(state, result);
   }
 
-  function renderNote(state) {
-    if (state.modalidad !== 'desregulado') {
-      els.notasModalidad.classList.add('hidden');
-      return;
-    }
-    els.notasModalidad.innerHTML = 'Los valores mostrados ya incluyen el <strong>aporte descontado automáticamente</strong>.';
-    els.notasModalidad.classList.remove('hidden');
+  function renderNote() {
+    els.notasModalidad.textContent = '';
+    els.notasModalidad.classList.add('hidden');
   }
 
   function detailText(planResult) {

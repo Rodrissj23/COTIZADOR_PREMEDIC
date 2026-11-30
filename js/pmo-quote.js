@@ -48,7 +48,6 @@
     const items = [
       ['Elegibilidad por aportes', 'La opción PMO se habilita cuando el aporte computable por persona alcanza $ 16.000.'],
       ['Valor a abonar', 'Con la condición de aportes cumplida, el cotizador informa un valor mensual a abonar de $ 0.'],
-      ['Aporte del titular', 'El cálculo utiliza el aporte de obra social del recibo del titular dividido por 3 y multiplicado por 7,65.'],
       ['Sin tope adicional', 'La fórmula de aportes de Premedic se aplica sin un tope adicional de base dentro de este cotizador.'],
       ['Alcance de cobertura', 'Las prestaciones, prestadores, autorizaciones y condiciones se rigen por la documentación oficial vigente de Premedic.'],
       ['Confirmación comercial', 'La afiliación y el alcance definitivo quedan sujetos a validación de datos y condiciones de contratación.']
@@ -177,7 +176,6 @@
                 <div class="quote-economic-row"><span>Aporte computable por persona</span><strong>${window.PremedicMotor.money(result.aportePorPersona)}</strong></div>
                 <div class="quote-economic-row"><span>Valor del plan</span><strong>$ 0</strong></div>
               </div>
-              <div class="quote-covered-note">La opción PMO quedó habilitada porque el aporte computable por persona alcanza $ 16.000.</div>
             </div>
             <div class="quote-total-card quote-total-card-v3 quote-total-card-final">
               <span>Total a abonar</span><b>Plan PMO</b><strong>$ 0</strong><small>Valor mensual a abonar</small><em>Cubierto por aportes</em>
