@@ -97,6 +97,7 @@ await test('Seis integrantes con $103.200 computables muestran PMO por $0 y PDF'
     await page.locator('#composicion').selectOption('pareja_hijos');
     await page.locator('#edadPareja').fill('34');
     await page.locator('#cantidadHijos').fill('4');
+    await page.locator('#cantidadHijos').press('Tab');
     const children=page.locator('#edadesHijos input');
     assert(await children.count()===4,'faltan los cuatro hijos');
     for(let i=0;i<4;i++) await children.nth(i).fill(String(i+5));
