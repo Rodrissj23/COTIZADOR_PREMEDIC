@@ -24,6 +24,7 @@
   };
 
   let currentResult = null;
+  let calculatedInputs = null;
   let selectedPlan = null;
   let quoteId = null;
   let pdfBusy = false;
@@ -74,6 +75,11 @@
       asesorTelefono: els.asesorTelefono.value,
       asesorMail: els.asesorMail.value
     };
+  }
+
+  function pricingInputs(state) {
+    return JSON.stringify([state.zona, state.modalidad, state.composicion,
+      state.aporteRecibo, state.edadTitular, state.edadPareja, state.hijos]);
   }
 
   function renderPmoSummary(state, result) {
@@ -140,7 +146,11 @@
   }
 
   function resetCalculatedViews() {
+    // Un evento repetido (incluidos los disparados por el panel de beneficios)
+    // no debe borrar una cotización si los datos que la determinan son iguales.
+    if (currentResult && calculatedInputs === pricingInputs(getState())) return;
     currentResult = null;
+    calculatedInputs = null;
     selectedPlan = null;
     quoteId = null;
     els.resultados.innerHTML = '';
@@ -341,6 +351,7 @@
     }
 
     currentResult = result;
+    calculatedInputs = pricingInputs(state);
     selectedPlan = null;
     quoteId = makeId();
     renderSummary(state, result);

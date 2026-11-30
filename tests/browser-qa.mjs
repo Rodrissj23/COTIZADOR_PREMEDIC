@@ -109,6 +109,8 @@ await test('Seis integrantes con $103.200 computables muestran PMO por $0 y PDF'
     }
     const card=page.locator('.plan-card[data-plan="PMO"]');
     assert((await card.locator('.plan-price').innerText()).includes('$ 0'),'PMO debe mostrar $0');
+    await page.locator('#zona').evaluate(el=>el.dispatchEvent(new Event('input',{bubbles:true})));
+    assert(await card.count()===1,'un evento sin cambio de datos borró PMO');
     await card.locator('.elegir-plan').click();
     await page.locator('#verCotizacionBtn').click();
     assert((await page.locator('#previewContent').innerText()).includes('Plan PMO'),'la vista previa PMO no se generó');
