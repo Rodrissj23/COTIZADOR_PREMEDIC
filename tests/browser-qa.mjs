@@ -59,10 +59,10 @@ await test('Desregulado mantiene aporte visible y PMO aparece primero con valor 
   await page.locator('#nombre').fill('PMO QA');
   await page.locator('#edadTitular').fill('29');
   await page.locator('#modalidad').selectOption('desregulado');
-  await page.locator('#aporteRecibo').fill('6866.95');
+  await page.locator('#aporteRecibo').fill('6274.50');
   await page.locator('#cotizarBtn').click();
   assert(await page.locator('#resultados .plan-card[data-plan="PMO"]').count()===0,'PMO apareció debajo de $16.000 por cápita');
-  await page.locator('#aporteRecibo').fill('6866.96');
+  await page.locator('#aporteRecibo').fill('6274.51');
   await page.locator('#cotizarBtn').click();
   const first=page.locator('#resultados .plan-card').first();
   assert(await first.getAttribute('data-plan')==='PMO','PMO no quedó primero');
@@ -102,7 +102,7 @@ await test('Seis integrantes con $103.200 computables muestran PMO por $0 y PDF'
     assert(await children.count()===4,'faltan los cuatro hijos');
     for(let i=0;i<4;i++) await children.nth(i).fill(String(i+5));
     assert(await children.count()===4,`cantidad de campos alterada tras edades: ${await children.count()}, cantidad=${await page.locator('#cantidadHijos').inputValue()}`);
-    for(const [receipt,available] of [['41195.27',false],['41201.72',true],['44291.85',true]]) {
+    for(const [receipt,available] of [['37647.05',false],['37647.06',true],['40470.59',true]]) {
       await page.locator('#aporteRecibo').fill(receipt);
       await page.locator('#cotizarBtn').click();
       await page.waitForTimeout(100);
@@ -209,7 +209,7 @@ await test('Desregulado usa diciembre y Directo conserva diciembre al cambiar de
   await page.close();
 });
 
-await test('Aporte familiar del recibo se convierte por 2,33 y coincide con la propuesta',async()=>{
+await test('Aporte familiar del recibo se convierte por 7,65 / 3 y coincide con la propuesta',async()=>{
   const page=await browser.newPage({viewport:{width:1440,height:1000}});
   await page.goto(`${BASE}/index.html#cotizador`,{waitUntil:'networkidle'});
   await page.locator('#nombre').fill('Prueba aporte familiar');
@@ -230,17 +230,17 @@ await test('Aporte familiar del recibo se convierte por 2,33 y coincide con la p
   const card=page.locator('.plan-card[data-plan="300"]');
   const text=await card.innerText();
   assert(text.includes('431.392'),'base familiar incorrecta');
-  assert(text.includes('197.163,69'),'aporte computable incorrecto');
-  assert(text.includes('234.228,31'),'neto familiar incorrecto');
-  assert(!text.includes('205.912,99'),'persiste el factor anterior de 2,55');
+  assert(text.includes('215.780,01'),'aporte computable incorrecto');
+  assert(text.includes('215.611,99'),'neto familiar incorrecto');
+  assert(!text.includes('197.163,69'),'persiste el factor anterior de 2,33');
   assert(!text.includes('337.073,39'),'se descontó el importe del recibo sin convertirlo');
   assert((await page.locator('#sumAporteRecibo').innerText()).includes('84.619,61'),'resumen no conserva el importe ingresado');
-  assert((await page.locator('#sumAporteCalculado').innerText()).includes('197.163,69'),'resumen no diferencia el aporte calculado');
+  assert((await page.locator('#sumAporteCalculado').innerText()).includes('215.780,01'),'resumen no diferencia el aporte calculado');
   await card.locator('.elegir-plan').click();
   await page.locator('#verCotizacionBtn').click();
   const preview=await page.locator('#previewContent').innerText();
-  assert(preview.includes('- $ 197.163,69'),'propuesta no descuenta el aporte exacto');
-  assert(preview.includes('$ 234.228,31'),'propuesta no coincide con pantalla');
+  assert(preview.includes('- $ 215.780,01'),'propuesta no descuenta el aporte exacto');
+  assert(preview.includes('$ 215.611,99'),'propuesta no coincide con pantalla');
   await page.close();
 });
 

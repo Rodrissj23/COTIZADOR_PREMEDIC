@@ -97,20 +97,22 @@ await test('Hijo de 24 años entra y de 25 queda fuera', async()=>{
   assert(!motor.quote(state({composicion:'titular_hijos',hijos:[25]})).ok,'25 aceptado');
 });
 
-await test('Aporte del recibo se multiplica por 2,33 y se redondea a centavos', async()=>{
-  near(motor.aporteComputable(30000),69900,0.001);
-  near(motor.aporteComputable(1000000),2330000,0.001);
+await test('Aporte del recibo se divide por 3 y multiplica por 7,65; se redondea a centavos', async()=>{
+  near(motor.aporteComputable(30000),76500,0.001);
+  near(motor.aporteComputable(1000000),2550000,0.001);
+  near(motor.aporteComputable(40470.59),103200,0.001);
+  near(motor.aporteComputable(44291.85),112944.22,0.001);
 });
 
-await test('Caso familiar convierte recibo $84.619,61 a aporte $197.163,69 y neto $234.228,31', async()=>{
+await test('Caso familiar convierte recibo $84.619,61 a aporte $215.780,01 y neto $215.611,99', async()=>{
   const r=motor.quote(state({modalidad:'desregulado',edadTitular:36,edadPareja:36,composicion:'pareja_hijos',hijos:[10,14],aporteRecibo:84619.61}));
   assert(r.ok,r.error);
   const p=r.plans.find(p=>p.plan==='300');
-  eq(p.base,431392); near(p.aporteComputable,197163.69); near(p.neto,234228.31);
-  near(r.aporteRecibo,84619.61); near(r.aporteComputable,197163.69); near(r.aportePorPersona,49290.9225);
+  eq(p.base,431392); near(p.aporteComputable,215780.01); near(p.neto,215611.99);
+  near(r.aporteRecibo,84619.61); near(r.aporteComputable,215780.01); near(r.aportePorPersona,53945.0025);
   const html=formal.renderQuote({state:state({modalidad:'desregulado',edadTitular:36,edadPareja:36,composicion:'pareja_hijos',hijos:[10,14],aporteRecibo:84619.61}),result:r,selectedPlan:'300',quoteId:'QA-APORTE'});
-  assert(html.includes('- $ 197.163,69'),'aporte exacto ausente en propuesta');
-  assert(html.includes('$ 234.228,31'),'total familiar ausente en propuesta');
+  assert(html.includes('- $ 215.780,01'),'aporte exacto ausente en propuesta');
+  assert(html.includes('$ 215.611,99'),'total familiar ausente en propuesta');
 });
 
 await test('Desregulado acepta cero y rechaza aportes vacíos, negativos o no finitos',async()=>{
@@ -133,9 +135,9 @@ await test('Directo no usa aporte monetario', async()=>{
 });
 
 await test('PMO solo aparece en Desregulado con aporte por persona >= $16.000', async()=>{
-  const below=motor.quote(state({modalidad:'desregulado',aporteRecibo:6866.95}));
+  const below=motor.quote(state({modalidad:'desregulado',aporteRecibo:6274.50}));
   assert(below.ok,below.error); assert(!below.plans.some(p=>p.esPMO),'PMO apareció por debajo');
-  const atOrAbove=motor.quote(state({modalidad:'desregulado',aporteRecibo:6866.96}));
+  const atOrAbove=motor.quote(state({modalidad:'desregulado',aporteRecibo:6274.51}));
   assert(atOrAbove.ok,atOrAbove.error); const pmo=atOrAbove.plans.find(p=>p.esPMO); assert(pmo,'PMO no apareció'); eq(pmo.neto,0); eq(pmo.plan,'PMO');
   assert(!motor.quote(state({modalidad:'directo',aporteRecibo:999999})).plans.some(p=>p.esPMO),'PMO apareció en Directo');
 });
@@ -151,7 +153,7 @@ await test('Umbral PMO de $16.000 incluye todos los integrantes en AMBA e Interi
   ];
   for (const zona of ['amba','interior']) for (const {personas,...family} of families) {
     for (const [porPersona, available] of [[15000,false],[15999.99,false],[16000,true],[16000.01,true]]) {
-      const r=motor.quote(state({modalidad:'desregulado',zona,...family,aporteRecibo:porPersona*personas/2.33}));
+      const r=motor.quote(state({modalidad:'desregulado',zona,...family,aporteRecibo:porPersona*personas/2.55}));
       assert(r.ok,r.error); eq(r.cantidadPersonas,personas);
       eq(r.pmoDisponible,available,`${zona} ${family.composicion} $${porPersona}`);
       eq(r.plans.some(p=>p.esPMO),available);
@@ -162,14 +164,14 @@ await test('Umbral PMO de $16.000 incluye todos los integrantes en AMBA e Interi
 
 await test('Seis integrantes con $103.200 computables acceden a PMO a $0', async()=>{
   const family = state({modalidad:'desregulado',composicion:'pareja_hijos',edadPareja:29,
-    hijos:[5,10,12,14],aporteRecibo:44291.85});
+    hijos:[5,10,12,14],aporteRecibo:40470.59});
   const result = motor.quote(family);
   assert(result.ok,result.error);
   eq(result.cantidadPersonas,6);
   near(result.aporteComputable,103200,0.01);
   assert(result.pmoDisponible,'PMO debería estar habilitado para seis integrantes');
   eq(result.plans.find(p=>p.plan==='PMO')?.neto,0);
-  const below = motor.quote({...family,aporteRecibo:41195.27});
+  const below = motor.quote({...family,aporteRecibo:37647.05});
   assert(!below.pmoDisponible,'PMO no debe aparecer por debajo de $16.000 por integrante');
 });
 

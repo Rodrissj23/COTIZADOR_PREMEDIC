@@ -19,8 +19,8 @@ window.PremedicMotor = (() => {
   }
 
   function aporteComputable(aporte) {
-    // Se ingresa el ítem de obra social del recibo; el original indica multiplicar por 2,33.
-    return Math.round(Number(aporte || 0) * 233) / 100;
+    // Aporte computable: aporte de obra social del recibo / 3 * 7,65.
+    return Math.round((Number(aporte || 0) / 3) * 7.65 * 100) / 100;
   }
 
   function cantidadPersonas(state) {

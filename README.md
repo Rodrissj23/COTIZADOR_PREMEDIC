@@ -24,7 +24,7 @@ Actualización del 19/10/2026: 396 importes contrastados con las cuatro nóminas
 - Hijos contemplados hasta 24 años y 11 meses.
 - Menor de 1 año utiliza el adicional específico de la lista.
 - Pareja + 1/2/3 hijos usa la tarifa familiar específica; desde el cuarto hijo se agregan adicionales.
-- Desregulado: se ingresa el ítem de obra social del recibo. El motor calcula el aporte a descontar multiplicándolo por 2,33, como indica el cotizador original, y redondea a centavos. La pantalla distingue importe ingresado y aporte a descontar.
+- Desregulado: se ingresa el ítem de obra social del recibo. El motor calcula el aporte a descontar dividiéndolo por 3 y multiplicándolo por 7,65 (equivale a multiplicar por 2,55), y redondea a centavos. La pantalla distingue importe ingresado y aporte a descontar.
 - Premedic no aplica tope adicional de aporte/base en este motor.
 - El aporte se descuenta del valor del plan y el resultado nunca puede ser negativo.
 - PMO se habilita cuando `aporte computable total ÷ cantidad de integrantes >= $16.000`.

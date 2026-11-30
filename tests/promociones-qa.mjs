@@ -63,7 +63,7 @@ for (const modalidad of ['directo', 'desregulado']) {
         const applies = ['amba', 'cordoba'].includes(zona) && ['300', '400', '500'].includes(p.plan)
           && fechaCotizacion >= '2026-10-14' && fechaCotizacion <= until;
         close(p.descuentoPromocion, applies ? p.bruto * .25 : 0, `${modalidad}/${zona}/${p.plan}/${fechaCotizacion}`);
-        close(p.neto, Math.max(0, p.bruto * (applies ? .75 : 1) - (modalidad === 'desregulado' ? 23300 : 0)), 'Neto FLASH25');
+        close(p.neto, Math.max(0, p.bruto * (applies ? .75 : 1) - (modalidad === 'desregulado' ? 25500 : 0)), 'Neto FLASH25');
         flashCases++;
       }
       const available = PremedicPromos.promosDisponibles(modalidad, zona, '300', fechaCotizacion).find(p => p.id === 'flash25');
@@ -162,8 +162,8 @@ for (const [categoria, aporte] of Object.entries(aportesNoviembre)) {
   const p = plan(quote({ modalidad:'desregulado', zona:'amba', promo:'tc15', aporteRecibo:30000 }), '200');
   assert.equal(p.bruto, 110167);
   close(p.descuentoPromocion, 16525.05, 'TC 15% Desregulado');
-  close(p.aporteComputable, 69900, 'Aporte computable');
-  close(p.neto, 23741.950, 'Neto Desregulado TC15 + aporte');
+  close(p.aporteComputable, 76500, 'Aporte computable');
+  close(p.neto, 17141.950, 'Neto Desregulado TC15 + aporte');
 }
 
 // Filtros de zona / segmento y exclusividad.

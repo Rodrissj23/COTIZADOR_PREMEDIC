@@ -42,7 +42,7 @@ for (const zona of ['cordoba','mendoza','misiones','tucuman']) {
 promos.state.promoId = 'tc15';
 const discounted = motor.quote({nombre:'QA Promo', modalidad:'desregulado',zona:'amba',composicion:'individual',edadTitular:35,aporteRecibo:30000,hijos:[]}).plans.find(p=>p.plan==='200');
 assert.equal(discounted.bruto,110167);
-assert.ok(Math.abs(discounted.neto - 23741.95) < 0.001);
+assert.ok(Math.abs(discounted.neto - 17141.95) < 0.001);
 assert.equal(prices,396);
 assert.equal(checks,360);
 console.log(`PASS Directos y Desregulados diciembre: ${prices} importes oficiales, ${checks} cotizaciones, cuatro tablas, adicionales, vigencias PDF y promociones conservadas.`);
