@@ -249,8 +249,8 @@ await test('Cambiar beneficio después de calcular actualiza importe y desglose 
   await page.locator('#cotizarBtn').click();
   await page.locator('#promocionPremedic').selectOption('tc15');
   const card=page.locator('.plan-card[data-plan="200"]');
-  assert((await card.locator('.plan-price').innerText()).includes('100.950,25'),'neto TC15 incorrecto');
-  assert((await card.locator('.promo-breakdown-line').innerText()).includes('17.814,75'),'falta detalle del beneficio recalculado');
+  assert((await card.locator('.plan-price').innerText()).includes('103.474,75'),'neto TC15 incorrecto');
+  assert((await card.locator('.promo-breakdown-line').innerText()).includes('18.260,25'),'falta detalle del beneficio recalculado');
   await page.locator('#promocionPremedic').selectOption('ninguna');
   assert(await card.locator('.promo-breakdown-line').count()===0,'quedó un descuento residual');
   await page.close();

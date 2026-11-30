@@ -229,6 +229,7 @@
       els.sumAporteRecibo.textContent = money(result.aporteRecibo);
       els.sumAporteCalculado.textContent = money(result.aporteComputable);
     }
+    renderPmoSummary(state, result);
   }
 
   function renderNote(state) {
