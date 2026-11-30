@@ -100,11 +100,13 @@ await test('Seis integrantes con $103.200 computables muestran PMO por $0 y PDF'
     const children=page.locator('#edadesHijos input');
     assert(await children.count()===4,'faltan los cuatro hijos');
     for(let i=0;i<4;i++) await children.nth(i).fill(String(i+5));
+    assert(await children.count()===4,`cantidad de campos alterada tras edades: ${await children.count()}, cantidad=${await page.locator('#cantidadHijos').inputValue()}`);
     for(const [receipt,available] of [['41195.27',false],['41201.72',true],['44291.85',true]]) {
       await page.locator('#aporteRecibo').fill(receipt);
       await page.locator('#cotizarBtn').click();
       await page.waitForTimeout(100);
-      assert((await page.locator('#sumPmoEligibilityRow').innerText()).includes('6 integrantes'),'conteo de integrantes incorrecto');
+      const summary=await page.locator('#sumPmoEligibilityRow').innerText();
+      assert(summary.includes('6 integrantes'),`conteo de integrantes incorrecto: ${summary}; cantidad=${await page.locator('#cantidadHijos').inputValue()}; hijos=${await children.count()}`);
       assert((await page.locator('.plan-card[data-plan="PMO"]').count()===1)===available,`PMO incorrecto con aporte ${receipt}`);
     }
     const card=page.locator('.plan-card[data-plan="PMO"]');
@@ -113,7 +115,7 @@ await test('Seis integrantes con $103.200 computables muestran PMO por $0 y PDF'
     assert(await card.count()===1,'un evento sin cambio de datos borró PMO');
     await card.locator('.elegir-plan').click();
     await page.locator('#verCotizacionBtn').click();
-    assert((await page.locator('#previewContent').innerText()).includes('Plan PMO'),'la vista previa PMO no se generó');
+    assert(/PLAN\s+PMO/i.test(await page.locator('#previewContent').innerText()),'la vista previa PMO no se generó');
   } finally { await page.close(); }
 });
 

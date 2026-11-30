@@ -588,12 +588,8 @@
   });
   els.cantidadHijos.addEventListener('change', () => {
     if (els.cantidadHijos.value === '') els.cantidadHijos.value = '1';
-    // El evento input ya creó los campos. Reconstruirlos al perder el foco
-    // desconectaba el campo de edad que el usuario acababa de seleccionar.
-    if (els.edadesHijos.querySelectorAll('input').length !== Number(els.cantidadHijos.value)) {
-      renderChildrenInputs();
-      resetCalculatedViews();
-    }
+    renderChildrenInputs();
+    resetCalculatedViews();
   });
 
   // Nombre y DNI no cambian el precio, pero sí actualizan el resumen en vivo.
