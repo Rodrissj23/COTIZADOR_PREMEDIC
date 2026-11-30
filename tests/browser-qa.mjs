@@ -87,6 +87,33 @@ await test('Cantidad de hijos ya no queda limitada artificialmente a 10',async()
   await page.close();
 });
 
+await test('Seis integrantes con $103.200 computables muestran PMO por $0 y PDF',async()=>{
+  const page=await browser.newPage({viewport:{width:1440,height:1000}});
+  try {
+    await page.goto(`${BASE}/index.html#cotizador`,{waitUntil:'networkidle'});
+    await page.locator('#nombre').fill('Familia seis QA');
+    await page.locator('#edadTitular').fill('35');
+    await page.locator('#modalidad').selectOption('desregulado');
+    await page.locator('#composicion').selectOption('pareja_hijos');
+    await page.locator('#edadPareja').fill('34');
+    await page.locator('#cantidadHijos').fill('4');
+    const children=page.locator('#edadesHijos input');
+    assert(await children.count()===4,'faltan los cuatro hijos');
+    for(let i=0;i<4;i++) await children.nth(i).fill(String(i+5));
+    for(const [receipt,available] of [['41195.27',false],['41201.72',true],['44291.85',true]]) {
+      await page.locator('#aporteRecibo').fill(receipt);
+      await page.locator('#cotizarBtn').click();
+      assert((await page.locator('#sumPmoEligibilityRow').innerText()).includes('6 integrantes'),'conteo de integrantes incorrecto');
+      assert((await page.locator('.plan-card[data-plan="PMO"]').count()===1)===available,`PMO incorrecto con aporte ${receipt}`);
+    }
+    const card=page.locator('.plan-card[data-plan="PMO"]');
+    assert((await card.locator('.plan-price').innerText()).includes('$ 0'),'PMO debe mostrar $0');
+    await card.locator('.elegir-plan').click();
+    await page.locator('#verCotizacionBtn').click();
+    assert((await page.locator('#previewContent').innerText()).includes('Plan PMO'),'la vista previa PMO no se generó');
+  } finally { await page.close(); }
+});
+
 await test('Cambiar edad invalida plan seleccionado',async()=>{
   const page=await browser.newPage({viewport:{width:1440,height:1000}});
   await page.goto(`${BASE}/index.html#cotizador`,{waitUntil:'networkidle'});

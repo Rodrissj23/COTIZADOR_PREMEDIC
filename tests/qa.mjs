@@ -145,7 +145,9 @@ await test('Umbral PMO de $16.000 incluye todos los integrantes en AMBA e Interi
     {composicion:'individual', personas:1},
     {composicion:'pareja', edadPareja:29, personas:2},
     {composicion:'titular_hijos', hijos:[5,10], personas:3},
-    {composicion:'pareja_hijos', edadPareja:29, hijos:[5,10], personas:4}
+    {composicion:'pareja_hijos', edadPareja:29, hijos:[5,10], personas:4},
+    {composicion:'pareja_hijos', edadPareja:29, hijos:[5,10,12,14], personas:6},
+    {composicion:'titular_hijos', hijos:[5,6,7,8,9,10,11], personas:8}
   ];
   for (const zona of ['amba','interior']) for (const {personas,...family} of families) {
     for (const [porPersona, available] of [[15000,false],[15999.99,false],[16000,true],[16000.01,true]]) {
@@ -156,6 +158,19 @@ await test('Umbral PMO de $16.000 incluye todos los integrantes en AMBA e Interi
       if(available) eq(r.plans.find(p=>p.esPMO).neto,0);
     }
   }
+});
+
+await test('Seis integrantes con $103.200 computables acceden a PMO a $0', async()=>{
+  const family = state({modalidad:'desregulado',composicion:'pareja_hijos',edadPareja:29,
+    hijos:[5,10,12,14],aporteRecibo:44291.85});
+  const result = motor.quote(family);
+  assert(result.ok,result.error);
+  eq(result.cantidadPersonas,6);
+  near(result.aporteComputable,103200,0.01);
+  assert(result.pmoDisponible,'PMO debería estar habilitado para seis integrantes');
+  eq(result.plans.find(p=>p.plan==='PMO')?.neto,0);
+  const below = motor.quote({...family,aporteRecibo:41195.27});
+  assert(!below.pmoDisponible,'PMO no debe aparecer por debajo de $16.000 por integrante');
 });
 
 await test('Documento comercial tiene portada, resumen y beneficios, sin cierre ni cobertura recreada', async()=>{

@@ -178,7 +178,10 @@ window.PremedicMotor = (() => {
     const aporteTotal = state.modalidad === 'desregulado' ? aporteComputable(state.aporteRecibo) : 0;
     const personas = cantidadPersonas(state);
     const aportePorPersona = personas > 0 ? aporteTotal / personas : 0;
-    const pmoDisponible = state.modalidad === 'desregulado' && aportePorPersona >= PMO_MINIMO_POR_PERSONA;
+    // Comparar el aporte total ya redondeado a centavos contra el mínimo
+    // del grupo evita errores de precisión al dividir por muchos integrantes.
+    const pmoDisponible = state.modalidad === 'desregulado' &&
+      Math.round(aporteTotal * 100) >= PMO_MINIMO_POR_PERSONA * personas * 100;
 
     if (pmoDisponible) {
       plans.push({
