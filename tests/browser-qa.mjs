@@ -185,25 +185,25 @@ await test('Mobile 390px no tiene overflow horizontal',async()=>{
   await page.close();
 });
 
-await test('Desregulado usa diciembre y Directo conserva diciembre al cambiar de zona',async()=>{
+await test('Desregulado usa enero y Directo conserva diciembre al cambiar de zona',async()=>{
   const page=await browser.newPage({viewport:{width:1440,height:1000}});
   await page.goto(`${BASE}/index.html#cotizador`,{waitUntil:'networkidle'});
-  await page.locator('#nombre').fill('QA Noviembre');
+  await page.locator('#nombre').fill('QA Enero');
   await page.locator('#edadTitular').fill('35');
   await page.locator('#modalidad').selectOption('desregulado');
   await page.locator('#aporteRecibo').fill('0');
-  assert((await page.locator('#vigenciaBadge').innerText()).includes('Diciembre 2026'),'badge no muestra diciembre');
+  assert((await page.locator('#vigenciaBadge').innerText()).includes('Enero 2027'),'badge no muestra enero');
   await page.locator('#cotizarBtn').click();
   const card=page.locator('.plan-card[data-plan="200"]');
-  assert((await card.innerText()).includes('110.167'),'Plan 200 no muestra precio de diciembre');
+  assert((await card.innerText()).includes('112.701'),'Plan 200 no muestra precio de enero');
   await card.locator('.elegir-plan').click();
   await page.locator('#verCotizacionBtn').click();
-  assert((await page.locator('#previewContent').innerText()).includes('tarifario Diciembre 2026'),'propuesta no muestra diciembre');
+  assert((await page.locator('#previewContent').innerText()).includes('tarifario Enero 2027'),'propuesta no muestra enero');
   await page.locator('#cerrarPreviewBtn').click();
   await page.locator('#zona').selectOption('interior');
-  assert((await page.locator('#vigenciaBadge').innerText()).includes('Diciembre 2026'),'Interior no muestra diciembre');
+  assert((await page.locator('#vigenciaBadge').innerText()).includes('Enero 2027'),'Interior no muestra enero');
   await page.locator('#cotizarBtn').click();
-  assert((await page.locator('.plan-card[data-plan="200"]').innerText()).includes('110.167'),'Interior perdió precio de diciembre');
+  assert((await page.locator('.plan-card[data-plan="200"]').innerText()).includes('112.701'),'Interior perdió precio de enero');
   await page.locator('#zona').selectOption('amba');
   await page.locator('#modalidad').selectOption('directo');
   assert((await page.locator('#vigenciaBadge').innerText()).includes('Diciembre 2026'),'Directo no muestra diciembre');
@@ -230,9 +230,9 @@ await test('Aporte familiar del recibo se convierte por 7,65 / 3 y coincide con 
   assert(await page.locator('.plan-card[data-plan="300"]').count()===1,`cotización rechazada: ${await page.locator('#mensaje').innerText()}`);
   const card=page.locator('.plan-card[data-plan="300"]');
   const text=await card.innerText();
-  assert(text.includes('431.392'),'base familiar incorrecta');
+  assert(text.includes('441.314'),'base familiar incorrecta');
   assert(text.includes('215.780,01'),'aporte computable incorrecto');
-  assert(text.includes('215.611,99'),'neto familiar incorrecto');
+  assert(text.includes('225.533,99'),'neto familiar incorrecto');
   assert(!text.includes('197.163,69'),'persiste el factor anterior de 2,33');
   assert(!text.includes('337.073,39'),'se descontó el importe del recibo sin convertirlo');
   assert((await page.locator('#sumAporteRecibo').innerText()).includes('84.619,61'),'resumen no conserva el importe ingresado');
@@ -241,7 +241,7 @@ await test('Aporte familiar del recibo se convierte por 7,65 / 3 y coincide con 
   await page.locator('#verCotizacionBtn').click();
   const preview=await page.locator('#previewContent').innerText();
   assert(preview.includes('- $ 215.780,01'),'propuesta no descuenta el aporte exacto');
-  assert(preview.includes('$ 215.611,99'),'propuesta no coincide con pantalla');
+  assert(preview.includes('$ 225.533,99'),'propuesta no coincide con pantalla');
   await page.close();
 });
 

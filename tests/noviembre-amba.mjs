@@ -10,11 +10,11 @@ for (const name of ['precios-premedic', 'promociones-premedic', 'motor-premedic'
 const { PREMEDIC_DATA: data, PremedicMotor: motor, PremedicQuote: formal, PremedicPromos: promos } = context.window;
 let checks = 0, prices = 0;
 for (const modalidad of ['directo','desregulado']) for (const zona of ['amba','interior']) {
-  const month = '2026-12';
-  const vigencia = 'Diciembre 2026';
+  const month = modalidad === 'directo' ? '2026-12' : '2027-01';
   const expected = JSON.parse(fs.readFileSync(`tests/fixtures/${modalidad === 'directo' ? 'directos' : 'desregulados'}-${zona}-${month}.json`, 'utf8'));
+  const { vigencia } = expected;
   assert.deepEqual(JSON.parse(JSON.stringify(data.tarifas[modalidad][zona])), expected.tarifas);
-  const base = { nombre: 'QA Noviembre', modalidad, zona, composicion: 'individual', edadTitular: 29, aporteRecibo: 0, hijos: [] };
+  const base = { nombre: 'QA Tarifario', modalidad, zona, composicion: 'individual', edadTitular: 29, aporteRecibo: 0, hijos: [] };
   for (const [plan, tariff] of Object.entries(expected.tarifas)) {
     prices += 22;
     for (const [band, age] of [29, 39, 49, 59].entries()) {
@@ -28,7 +28,7 @@ for (const modalidad of ['directo','desregulado']) for (const zona of ['amba','i
     }
     const result = motor.quote({ ...base, composicion: 'titular_hijos', hijos: [0, 24] });
     assert.equal(result.plans.find(p => p.plan === plan).neto, tariff.individual[0] + tariff.adicionalMenor1 + tariff.adicionalMenor25);
-    const html = formal.renderQuote({ state: base, result, selectedPlan: plan, quoteId: 'QA-NOV' });
+    const html = formal.renderQuote({ state: base, result, selectedPlan: plan, quoteId: 'QA-TARIFA' });
     assert(html.includes(`tarifario ${vigencia}`));
     assert(html.includes(`Vigencia ${vigencia}`));
     assert(!html.includes('Octubre 2026'));
@@ -36,13 +36,13 @@ for (const modalidad of ['directo','desregulado']) for (const zona of ['amba','i
 }
 for (const zona of ['cordoba','mendoza','misiones','tucuman']) {
   const state = { nombre: 'QA Interior', modalidad:'desregulado', zona, composicion:'individual', edadTitular:35, aporteRecibo:0, hijos:[] };
-  assert.equal(motor.quote(state).vigencia,'Diciembre 2026');
-  assert.equal(motor.quote(state).plans.find(p=>p.plan==='200').neto,110167);
+  assert.equal(motor.quote(state).vigencia,'Enero 2027');
+  assert.equal(motor.quote(state).plans.find(p=>p.plan==='200').neto,112701);
 }
 promos.state.promoId = 'tc15';
-const discounted = motor.quote({nombre:'QA Promo', modalidad:'desregulado',zona:'amba',composicion:'individual',edadTitular:35,aporteRecibo:30000,hijos:[]}).plans.find(p=>p.plan==='200');
-assert.equal(discounted.bruto,110167);
-assert.ok(Math.abs(discounted.neto - 17141.95) < 0.001);
+const discounted = motor.quote({nombre:'QA Promo', modalidad:'desregulado',zona:'amba',composicion:'individual',edadTitular:35,aporteRecibo:30000,hijos:[],fechaCotizacion:'2027-01-15'}).plans.find(p=>p.plan==='200');
+assert.equal(discounted.bruto,112701);
+assert.ok(Math.abs(discounted.neto - 19295.85) < 0.001);
 assert.equal(prices,396);
 assert.equal(checks,360);
-console.log(`PASS Directos y Desregulados diciembre: ${prices} importes oficiales, ${checks} cotizaciones, cuatro tablas, adicionales, vigencias PDF y promociones conservadas.`);
+console.log(`PASS Directos diciembre y Desregulados enero: ${prices} importes oficiales, ${checks} cotizaciones, cuatro tablas, adicionales, vigencias PDF y promociones conservadas.`);
