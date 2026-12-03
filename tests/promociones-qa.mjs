@@ -160,10 +160,10 @@ for (const [categoria, aporte] of Object.entries(aportesNoviembre)) {
 // 4) Desregulado + TC 15% + aporte del recibo de $30.000.
 {
   const p = plan(quote({ modalidad:'desregulado', zona:'amba', promo:'tc15', aporteRecibo:30000 }), '200');
-  assert.equal(p.bruto, 110167);
-  close(p.descuentoPromocion, 16525.05, 'TC 15% Desregulado');
+  assert.equal(p.bruto, 112701);
+  close(p.descuentoPromocion, 16905.15, 'TC 15% Desregulado');
   close(p.aporteComputable, 76500, 'Aporte computable');
-  close(p.neto, 17141.950, 'Neto Desregulado TC15 + aporte');
+  close(p.neto, 19295.85, 'Neto Desregulado TC15 + aporte');
 }
 
 // Filtros de zona / segmento y exclusividad.

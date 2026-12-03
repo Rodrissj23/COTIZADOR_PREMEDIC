@@ -104,15 +104,15 @@ await test('Aporte del recibo se divide por 3 y multiplica por 7,65; se redondea
   near(motor.aporteComputable(44291.85),112944.22,0.001);
 });
 
-await test('Caso familiar convierte recibo $84.619,61 a aporte $215.780,01 y neto $215.611,99', async()=>{
+await test('Caso familiar convierte recibo $84.619,61 a aporte $215.780,01 y neto $225.533,99', async()=>{
   const r=motor.quote(state({modalidad:'desregulado',edadTitular:36,edadPareja:36,composicion:'pareja_hijos',hijos:[10,14],aporteRecibo:84619.61}));
   assert(r.ok,r.error);
   const p=r.plans.find(p=>p.plan==='300');
-  eq(p.base,431392); near(p.aporteComputable,215780.01); near(p.neto,215611.99);
+  eq(p.base,441314); near(p.aporteComputable,215780.01); near(p.neto,225533.99);
   near(r.aporteRecibo,84619.61); near(r.aporteComputable,215780.01); near(r.aportePorPersona,53945.0025);
   const html=formal.renderQuote({state:state({modalidad:'desregulado',edadTitular:36,edadPareja:36,composicion:'pareja_hijos',hijos:[10,14],aporteRecibo:84619.61}),result:r,selectedPlan:'300',quoteId:'QA-APORTE'});
   assert(html.includes('- $ 215.780,01'),'aporte exacto ausente en propuesta');
-  assert(html.includes('$ 215.611,99'),'total familiar ausente en propuesta');
+  assert(html.includes('$ 225.533,99'),'total familiar ausente en propuesta');
 });
 
 await test('Desregulado acepta cero y rechaza aportes vacíos, negativos o no finitos',async()=>{
