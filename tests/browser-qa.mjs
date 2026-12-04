@@ -318,6 +318,50 @@ await test('Promociones noviembre muestran condiciones, códigos y requisitos de
   await page.close();
 });
 
+await test('Las acciones de diciembre respetan modalidad, vigencia y cuota',async()=>{
+  const page=await browser.newPage();
+  await page.clock.install({time:new Date('2026-12-30T12:00:00-03:00')});
+  await page.goto(`${BASE}/index.html#cotizador`,{waitUntil:'networkidle'});
+  const benefit=page.locator('#promocionPremedic');
+  const order=page.locator('#ordenCompraDiciembrePremedic');
+  const raffle=page.locator('#sorteosDiciembrePremedic');
+  assert(!await order.isVisible(),'orden visible en Directo');
+  assert(await raffle.isVisible(),'faltan sorteos en Directo');
+  const raffleText=await raffle.innerText();
+  assert(raffleText.includes('$300.000')&&raffleText.includes('22/12/2026')&&raffleText.includes('04/01/2027'),'faltan monto o fechas de los sorteos');
+
+  await page.locator('#modalidad').selectOption('desregulado');
+  assert(await order.isVisible(),'falta orden en Desregulado');
+  assert((await order.innerText()).includes('$50.000'),'falta importe de la orden');
+  assert(!await page.locator('#ordenCompraPremedic').isVisible(),'las órdenes aparecen juntas');
+  assert(await raffle.isVisible(),'faltan sorteos en Desregulado');
+
+  await page.locator('#nombre').fill('QA Celebra');
+  await page.locator('#edadTitular').fill('35');
+  await page.locator('#aporteRecibo').fill('0');
+  await benefit.selectOption('celebra25');
+  await page.locator('#cotizarBtn').click();
+  const plan=page.locator('.plan-card[data-plan="300"]');
+  assert((await plan.innerText()).includes('132.906'),'cuota Plan 300 incorrecta con Celebra25');
+  await plan.locator('.elegir-plan').click();
+  await page.locator('#verCotizacionBtn').click();
+  assert((await page.locator('#previewContent').innerText()).includes('Celebra25'),'el PDF no identifica el código');
+  await page.locator('#cerrarPreviewBtn').click();
+
+  await page.clock.setFixedTime(new Date('2026-12-31T00:00:00-03:00'));
+  await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
+  assert(!await order.isVisible(),'la orden sigue disponible el 31/12');
+  assert(!await page.locator('#ordenCompraPremedic').isVisible(),'se muestra la orden anterior el 31/12');
+  assert(await raffle.isVisible(),'los sorteos deben incluir las altas del 31/12');
+  assert(await benefit.inputValue()==='ninguna','Celebra25 sigue seleccionado después del cierre');
+
+  await page.clock.setFixedTime(new Date('2027-01-01T00:00:00-03:00'));
+  await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
+  assert(!await raffle.isVisible(),'se anuncia participación de altas de enero');
+  assert(await page.locator('#ordenCompraPremedic').isVisible(),'falta el beneficio previo de enero');
+  await page.close();
+});
+
 await browser.close();
 console.log(`\nResultado navegador: ${passed} PASS, ${failures.length} FAIL`);
 if(failures.length){console.error('\nFallos:');failures.forEach(f=>console.error(`- ${f}`));process.exit(1)}

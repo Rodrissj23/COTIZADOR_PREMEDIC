@@ -203,5 +203,28 @@ assert.ok(PremedicPromos.getPromo('promo40').descripcion.includes('tarjeta de cr
 assert.equal(PremedicPromos.getPromo('interior25').permanente,true);
 assert.ok(PremedicPromos.promosDisponibles('directo','interior').some(p=>p.id==='monotributo'));
 
-console.log(`Promociones QA OK: ${flashCases} escenarios FLASH25 y ${monotributoCases} casos de monotributo noviembre 2026; promociones al 31/01/2027 y códigos MZA25/MIS25/TUC25 verificados.`);
+for (const modalidad of ['directo', 'desregulado']) {
+  for (const zona of ['amba', 'interior', 'cordoba', 'mendoza', 'misiones', 'tucuman']) {
+    for (const [fechaCotizacion, vigente] of [
+      [new Date('2026-12-01T02:59:59Z'), false],
+      [new Date('2026-12-01T03:00:00Z'), true],
+      [new Date('2026-12-31T02:59:59Z'), true],
+      [new Date('2026-12-31T03:00:00Z'), false]
+    ]) {
+      const result = quote({ modalidad, zona, promo:'celebra25', aporteRecibo:10000, fechaCotizacion });
+      for (const p of result.plans) {
+        const aplica = vigente && ['300', '400', '500'].includes(p.plan);
+        close(p.descuentoPromocion, aplica ? p.bruto * .25 : 0, `Celebra25 ${modalidad}/${zona}/${p.plan}/${fechaCotizacion.toISOString()}`);
+        if (aplica) {
+          assert.equal(p.promocion.codigo, 'Celebra25');
+          assert.equal(p.promocion.permanente, true);
+          close(p.neto, Math.max(0, p.bruto * .75 - p.aporteComputable), 'Celebra25 antes del aporte');
+        }
+        assert.equal(PremedicPromos.promosDisponibles(modalidad, zona, p.plan, fechaCotizacion).some(promo => promo.id === 'celebra25'), aplica);
+      }
+    }
+  }
+}
+
+console.log(`Promociones QA OK: ${flashCases} escenarios FLASH25, ${monotributoCases} casos de monotributo, condiciones regionales y vigencia de Celebra25 verificados.`);
 

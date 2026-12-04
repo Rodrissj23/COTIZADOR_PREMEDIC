@@ -69,7 +69,7 @@
       <div class="premedic-promo-copy">
         <span>Beneficio aplicable</span>
         <strong>Elegí una sola opción</strong>
-        <p>Los beneficios no son acumulables y se filtran según modalidad y zona. Monotributo está disponible únicamente en Directo.</p>
+        <p>Los descuentos de cuota no son acumulables y se filtran según modalidad y zona. Monotributo está disponible únicamente en Directo.</p>
       </div>
       <label class="field premedic-promo-field">
         <span>Beneficio</span>
@@ -83,6 +83,8 @@
       <div class="premedic-commercial-info">
         <p id="promoCondicionesPremedic" aria-live="polite"></p>
         <p id="ordenCompraPremedic" class="hidden">Regalo por afiliación Desregulada: orden de compra de $19.000 en supermercados determinados al finalizar el trámite. Altas hasta el 31/01/2027. Este regalo no se descuenta de la cuota.</p>
+        <p id="ordenCompraDiciembrePremedic" class="hidden"><strong>Orden de compra de $50.000.</strong> Para ventas Desreguladas presentadas en diciembre y aprobadas. Disponible hasta el 30/12/2026 o hasta agotar stock. Informá al presentar la venta que ofreciste la orden. Se envía por el circuito habitual.</p>
+        <p id="sorteosDiciembrePremedic" class="hidden"><strong>Dos sorteos de $300.000.</strong> Participan las altas de diciembre de todos los planes Directos y Desregulados. Navidad: 22/12/2026. Año Nuevo: 04/01/2027. Se realizan en Sorteados y se avisa por mail al titular ganador.</p>
         <details id="afinidadPremedic" class="hidden">
           <summary>Grupos de afinidad y empresas</summary>
           <p>Para empresas incluidas en el listado: Plan 300 sin diferencias mensuales, sujeto a requisitos de ingreso. Sueldo mínimo de $1.400.000 y hasta 4 cápitas; grupos mayores requieren consulta si el sueldo supera ampliamente el mínimo. La foto de legajo con nota debe aclarar «Grupo de afinidad Plan 300» y la empresa.</p>
@@ -117,12 +119,16 @@
       invalidateQuote();
     }
 
-    function updateMonotributoUI() {
+    function updateBenefitUI() {
       const promo = promoApi.getPromo();
       document.getElementById('promoCondicionesPremedic').textContent = promo.descripcion || '';
       const desregulado = modalidad.value === 'desregulado';
+      const fecha = promoApi.businessDate();
+      const enDiciembre = fecha >= '2026-12-01' && fecha <= '2026-12-31';
       document.getElementById('afinidadPremedic').classList.toggle('hidden', !desregulado);
-      document.getElementById('ordenCompraPremedic').classList.toggle('hidden', !desregulado || promoApi.businessDate() > '2027-01-31');
+      document.getElementById('ordenCompraPremedic').classList.toggle('hidden', !desregulado || enDiciembre || fecha > '2027-01-31');
+      document.getElementById('ordenCompraDiciembrePremedic').classList.toggle('hidden', !desregulado || !enDiciembre || fecha > '2026-12-30');
+      document.getElementById('sorteosDiciembrePremedic').classList.toggle('hidden', !enDiciembre);
       const isMono = promoSelect.value === 'monotributo';
       categoriaWrap.classList.toggle('hidden', !isMono);
       if (isMono) {
@@ -140,7 +146,7 @@
       disponibles.forEach(p => promoSelect.add(new Option(p.label, p.id)));
       promoSelect.value = disponibles.some(p => p.id === previous) ? previous : 'ninguna';
       promoApi.state.promoId = promoSelect.value;
-      updateMonotributoUI();
+      updateBenefitUI();
       decorateResults();
       if (resultados?.children.length && previous !== 'ninguna' && promoSelect.value !== previous) {
         queueMicrotask(() => window.dispatchEvent(new CustomEvent('premedic:recalculate', { detail: { plan } })));
@@ -192,13 +198,13 @@
 
     promoSelect.addEventListener('change', () => {
       promoApi.state.promoId = promoSelect.value;
-      updateMonotributoUI();
+      updateBenefitUI();
       recalculateQuoteAfterBenefitChange();
     });
 
     categoriaSelect.addEventListener('change', () => {
       promoApi.state.categoriaMonotributo = categoriaSelect.value;
-      updateMonotributoUI();
+      updateBenefitUI();
       recalculateQuoteAfterBenefitChange();
     });
 
@@ -253,7 +259,7 @@
   }
 
   const promoScript = document.createElement('script');
-  promoScript.src = 'js/promociones-premedic.js?v=20261118-flash25-24nov12';
+  promoScript.src = 'js/promociones-premedic.js?v=20261204-celebra25';
   promoScript.onload = initPromociones;
   document.head.appendChild(promoScript);
 })();
