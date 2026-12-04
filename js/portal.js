@@ -204,7 +204,7 @@
 
     categoriaSelect.addEventListener('change', () => {
       promoApi.state.categoriaMonotributo = categoriaSelect.value;
-      updateMonotributoUI();
+      updateBenefitUI();
       recalculateQuoteAfterBenefitChange();
     });
 
