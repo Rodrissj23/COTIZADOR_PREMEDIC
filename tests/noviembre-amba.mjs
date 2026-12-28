@@ -10,7 +10,7 @@ for (const name of ['precios-premedic', 'promociones-premedic', 'motor-premedic'
 const { PREMEDIC_DATA: data, PremedicMotor: motor, PremedicQuote: formal, PremedicPromos: promos } = context.window;
 let checks = 0, prices = 0;
 for (const modalidad of ['directo','desregulado']) for (const zona of ['amba','interior']) {
-  const month = modalidad === 'directo' ? '2026-12' : '2027-01';
+  const month = '2027-01';
   const expected = JSON.parse(fs.readFileSync(`tests/fixtures/${modalidad === 'directo' ? 'directos' : 'desregulados'}-${zona}-${month}.json`, 'utf8'));
   const { vigencia } = expected;
   assert.deepEqual(JSON.parse(JSON.stringify(data.tarifas[modalidad][zona])), expected.tarifas);
@@ -45,4 +45,4 @@ assert.equal(discounted.bruto,112701);
 assert.ok(Math.abs(discounted.neto - 19295.85) < 0.001);
 assert.equal(prices,396);
 assert.equal(checks,360);
-console.log(`PASS Directos diciembre y Desregulados enero: ${prices} importes oficiales, ${checks} cotizaciones, cuatro tablas, adicionales, vigencias PDF y promociones conservadas.`);
+console.log(`PASS Directos y Desregulados enero: ${prices} importes oficiales, ${checks} cotizaciones, cuatro tablas, adicionales, vigencias PDF y promociones conservadas.`);

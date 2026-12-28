@@ -37,7 +37,7 @@ await test('Directo AMBA edad 35 muestra 5 planes y precio correcto del 200',asy
   await page.locator('#resultadosSection').waitFor({state:'visible'});
   assert(await page.locator('#resultados .plan-card').count()===5,'no hay 5 planes');
   const price=(await page.locator('.plan-card[data-plan="200"] .plan-price').innerText()).replace(/\s/g,'');
-  assert(price.includes('$121.735'),`precio 200 inesperado ${price}`);
+  assert(price.includes('$124.048'),`precio 200 inesperado ${price}`);
   await page.close();
 });
 
@@ -185,7 +185,7 @@ await test('Mobile 390px no tiene overflow horizontal',async()=>{
   await page.close();
 });
 
-await test('Desregulado usa enero y Directo conserva diciembre al cambiar de zona',async()=>{
+await test('Ambas modalidades usan enero al cambiar de zona',async()=>{
   const page=await browser.newPage({viewport:{width:1440,height:1000}});
   await page.goto(`${BASE}/index.html#cotizador`,{waitUntil:'networkidle'});
   await page.locator('#nombre').fill('QA Enero');
@@ -206,7 +206,7 @@ await test('Desregulado usa enero y Directo conserva diciembre al cambiar de zon
   assert((await page.locator('.plan-card[data-plan="200"]').innerText()).includes('112.701'),'Interior perdió precio de enero');
   await page.locator('#zona').selectOption('amba');
   await page.locator('#modalidad').selectOption('directo');
-  assert((await page.locator('#vigenciaBadge').innerText()).includes('Diciembre 2026'),'Directo no muestra diciembre');
+  assert((await page.locator('#vigenciaBadge').innerText()).includes('Enero 2027'),'Directo no muestra enero');
   await page.close();
 });
 
@@ -253,8 +253,8 @@ await test('Cambiar beneficio después de calcular actualiza importe y desglose 
   await page.locator('#cotizarBtn').click();
   await page.locator('#promocionPremedic').selectOption('tc15');
   const card=page.locator('.plan-card[data-plan="200"]');
-  assert((await card.locator('.plan-price').innerText()).includes('103.474,75'),'neto TC15 incorrecto');
-  assert((await card.locator('.promo-breakdown-line').innerText()).includes('18.260,25'),'falta detalle del beneficio recalculado');
+  assert((await card.locator('.plan-price').innerText()).includes('105.440,80'),'neto TC15 incorrecto');
+  assert((await card.locator('.promo-breakdown-line').innerText()).includes('18.607,20'),'falta detalle del beneficio recalculado');
   await page.locator('#promocionPremedic').selectOption('ninguna');
   assert(await card.locator('.promo-breakdown-line').count()===0,'quedó un descuento residual');
   await page.close();
@@ -274,7 +274,7 @@ await test('Limpiar elimina promoción y categoría de monotributo de la cotizac
   await page.locator('#nombre').fill('Cliente nuevo');
   await page.locator('#edadTitular').fill('35');
   await page.locator('#cotizarBtn').click();
-  assert((await page.locator('.plan-card[data-plan="200"] .plan-price').innerText()).includes('121.735'),'el cliente nuevo heredó el descuento');
+  assert((await page.locator('.plan-card[data-plan="200"] .plan-price').innerText()).includes('124.048'),'el cliente nuevo heredó el descuento');
   await page.close();
 });
 

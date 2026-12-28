@@ -31,8 +31,8 @@ const state = overrides => ({
   ...overrides
 });
 
-await test('Vigencia Diciembre 2026 y cuatro tramos oficiales configurados', async()=>{
-  eq(data.vigencia,'Diciembre 2026');
+await test('Vigencia Enero 2027 y cuatro tramos oficiales configurados', async()=>{
+  eq(data.vigencia,'Enero 2027');
   eq(data.edadMaxima,59);
   eq(data.tramos.length,4);
   eq(data.tramos[0],'1 a 29 años');
@@ -46,7 +46,7 @@ await test('Hay cinco planes tarifados y C-100 solo AMBA', async()=>{
   assert(!('C-100' in data.tarifas.desregulado.interior),'C-100 aparece en Desregulado Interior');
 });
 
-await test('Directo conserva la misma tabla AMBA/Interior de diciembre', async()=>{
+await test('Directo conserva la misma tabla AMBA/Interior de enero', async()=>{
   for (const mode of ['directo']) for (const plan of ['200','300','400','500']) {
     assert(JSON.stringify(data.tarifas[mode].amba[plan])===JSON.stringify(data.tarifas[mode].interior[plan]),`${mode} ${plan} difiere`);
   }
@@ -67,18 +67,18 @@ await test('Edad 60 queda fuera del rango comercial', async()=>{
 await test('Pareja usa la edad del mayor', async()=>{
   const r=motor.quote(state({composicion:'pareja',edadTitular:29,edadPareja:45}));
   assert(r.ok,r.error); eq(r.refAge,45); eq(r.band,2);
-  eq(r.plans.find(p=>p.plan==='200').base,255993,'matrimonio Plan 200 banda 40-49');
+  eq(r.plans.find(p=>p.plan==='200').base,260857,'matrimonio Plan 200 banda 40-49');
 });
 
 await test('Titular + hijos suma adicionales por edad', async()=>{
   const r=motor.quote(state({composicion:'titular_hijos',hijos:[0,8]}));
   assert(r.ok,r.error);
   const p=r.plans.find(x=>x.plan==='200');
-  eq(p.base,96973); eq(p.totalAdicionales,201343+64841); eq(p.bruto,96973+201343+64841);
+  eq(p.base,98816); eq(p.totalAdicionales,205168+66073); eq(p.bruto,98816+205168+66073);
 });
 
 await test('Pareja + 1/2/3 hijos usa tarifa familiar específica', async()=>{
-  const expected={1:241627,2:286197,3:323052};
+  const expected={1:246217,2:291635,3:329190};
   for (const count of [1,2,3]) {
     const r=motor.quote(state({composicion:'pareja_hijos',edadPareja:29,hijos:Array(count).fill(8)}));
     assert(r.ok,r.error); eq(r.plans.find(x=>x.plan==='200').base,expected[count],`${count} hijos`);
@@ -89,7 +89,7 @@ await test('Desde el cuarto hijo se agrega adicional', async()=>{
   const r=motor.quote(state({composicion:'pareja_hijos',edadPareja:29,hijos:[8,7,6,5,0]}));
   assert(r.ok,r.error);
   const p=r.plans.find(x=>x.plan==='200');
-  eq(p.base,323052); eq(p.totalAdicionales,64841+201343); eq(p.extras.length,2);
+  eq(p.base,329190); eq(p.totalAdicionales,66073+205168); eq(p.extras.length,2);
 });
 
 await test('Hijo de 24 años entra y de 25 queda fuera', async()=>{
