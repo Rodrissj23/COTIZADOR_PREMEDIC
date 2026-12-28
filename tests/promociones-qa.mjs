@@ -107,17 +107,17 @@ function close(actual, expected, label) {
 // 1) Directo AMBA + Promo 40%.
 {
   const p = plan(quote({ modalidad:'directo', zona:'amba', promo:'promo40' }), '200');
-  assert.equal(p.bruto, 121735);
-  close(p.descuentoPromocion, 48694.00, '40% Plan 200');
-  close(p.neto, 73041.00, 'Neto 40% Plan 200');
+  assert.equal(p.bruto, 124048);
+  close(p.descuentoPromocion, 49619.20, '40% Plan 200');
+  close(p.neto, 74428.80, 'Neto 40% Plan 200');
 }
 
 // 2) Directo Mendoza + Promo 25% Interior Nuevo.
 {
   const p = plan(quote({ modalidad:'directo', zona:'mendoza', promo:'interior25' }), '200');
-  assert.equal(p.bruto, 121735);
-  close(p.descuentoPromocion, 30433.75, '25% Mendoza Plan 200');
-  close(p.neto, 91301.25, 'Neto 25% Mendoza Plan 200');
+  assert.equal(p.bruto, 124048);
+  close(p.descuentoPromocion, 31012.00, '25% Mendoza Plan 200');
+  close(p.neto, 93036.00, 'Neto 25% Mendoza Plan 200');
 }
 
 // 3) Directo Monotributo categoría D.
@@ -126,7 +126,7 @@ function close(actual, expected, label) {
   const p = plan(result, '200');
   assert.equal(PremedicPromos.aporteMonotributo('D'), 27482);
   assert.equal(p.descuentoPromocion, 27482);
-  assert.equal(p.neto, 94253);
+  assert.equal(p.neto, 96566);
   const c100 = plan(result, 'C-100');
   assert.equal(c100.descuentoPromocion, 0, 'Monotributo no debe aplicarse a C-100');
 }
